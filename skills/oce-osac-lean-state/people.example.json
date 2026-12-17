@@ -1,0 +1,10 @@
+{
+  "people": {
+    "someone@example.com": {
+      "github": "someone-gh"
+    },
+    "another@example.com": {
+      "github": "another-gh"
+    }
+  }
+}

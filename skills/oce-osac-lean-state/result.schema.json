@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oce-lean-poc:result:1",
+  "title": "OCE Lean POC run result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "bundle_version",
+    "run_id",
+    "action",
+    "issue_key",
+    "outcome",
+    "phase",
+    "recommendation",
+    "confidence_pct",
+    "source_sha",
+    "pr",
+    "observed_head",
+    "actions_completed",
+    "pending_sync",
+    "waiting_reason",
+    "next_action",
+    "evidence",
+    "input_fingerprint",
+    "authorization_ref",
+    "next_action_at",
+    "human_hold",
+    "notification",
+    "workspace_path"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "bundle_version": {
+      "const": "0.2.16"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "enum": [
+        "triage",
+        "autofix",
+        "followup"
+      ]
+    },
+    "issue_key": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{1,9}-[1-9][0-9]*$"
+    },
+    "outcome": {
+      "enum": [
+        "observed",
+        "triaged",
+        "already_triaged",
+        "skipped",
+        "no_change",
+        "existing_pr",
+        "pr_open",
+        "progressed",
+        "waiting_human",
+        "blocked",
+        "setup_blocked",
+        "merged",
+        "closed",
+        "handed_off",
+        "error",
+        "ci_failing",
+        "max_retries"
+      ]
+    },
+    "recommendation": {
+      "enum": [
+        null,
+        "AUTO_FIX",
+        "NEEDS_INFO",
+        "NOT_FIXABLE"
+      ]
+    },
+    "confidence_pct": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 60,
+      "maximum": 100
+    },
+    "source_sha": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      ]
+    },
+    "pr": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "number",
+            "url",
+            "head_repository",
+            "head_branch",
+            "base_branch",
+            "is_draft",
+            "state"
+          ],
+          "properties": {
+            "repository": {
+              "const": "osac-project/osac"
+            },
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://github\\.com/osac-project/osac/pull/[1-9][0-9]*$"
+            },
+            "head_repository": {
+              "const": "osac-dev-bot/osac"
+            },
+            "head_branch": {
+              "type": "string",
+              "pattern": "^autofix/[A-Za-z0-9._/-]{1,200}$"
+            },
+            "base_branch": {
+              "const": "main"
+            },
+            "is_draft": {
+              "type": "boolean"
+            },
+            "state": {
+              "enum": [
+                "open",
+                "merged",
+                "closed"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "observed_head": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      ]
+    },
+    "actions_completed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "effect_id",
+          "operation",
+          "external_id",
+          "verification"
+        ],
+        "properties": {
+          "effect_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "enum": [
+              "triage_comment",
+              "triage_labels",
+              "lifecycle_labels",
+              "publish_branch",
+              "create_draft_pr",
+              "update_branch",
+              "pr_reference",
+              "milestone_comment",
+              "jira_status",
+              "review_reply",
+              "request_review",
+              "ci_rerun",
+              "pr_comment"
+            ]
+          },
+          "external_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+          },
+          "verification": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+          }
+        }
+      }
+    },
+    "pending_sync": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "effect_id",
+          "target",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "effect_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "enum": [
+              "jira_comment",
+              "jira_labels",
+              "jira_pr_reference",
+              "github",
+              "slack",
+              "jira_status"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "unknown",
+              "held"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+          }
+        }
+      }
+    },
+    "waiting_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "next_action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notification": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event",
+            "event_identity",
+            "summary",
+            "requested_action",
+            "status",
+            "channel_id",
+            "thread_ts",
+            "message_ts"
+          ],
+          "properties": {
+            "event": {
+              "enum": [
+                "triage_completed",
+                "triage_changed",
+                "draft_opened",
+                "human_action_needed",
+                "ready_for_human",
+                "merged",
+                "closed",
+                "handed_off"
+              ]
+            },
+            "event_identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requested_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "sent",
+                "unknown",
+                "held"
+              ]
+            },
+            "channel_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "thread_ts": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "message_ts": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "sent"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "channel_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "thread_ts": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "message_ts": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "phase": {
+      "enum": [
+        "discovered",
+        "triaged",
+        "fixing",
+        "draft_open",
+        "merged",
+        "closed",
+        "handed_off"
+      ]
+    },
+    "input_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authorization_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "next_action_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "human_hold": {
+      "type": "boolean"
+    },
+    "workspace_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "recommendation": {
+            "const": "AUTO_FIX"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "confidence_pct": {
+            "type": "integer"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "confidence_pct": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "already_triaged",
+              "no_change",
+              "existing_pr",
+              "skipped"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "notification": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "existing_pr",
+              "pr_open",
+              "merged",
+              "closed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "pr": {
+            "type": "object"
+          },
+          "observed_head": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "waiting_human"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "human_hold": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pr": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "merged",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "pr"
+        ]
+      },
+      "then": {
+        "properties": {
+          "phase": {
+            "enum": [
+              "merged",
+              "closed",
+              "handed_off"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

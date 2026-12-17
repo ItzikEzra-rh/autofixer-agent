@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "bundle_version": "0.2.16",
+ "profile": "oce-lean-poc",
+ "mode": "assisted",
+ "activation": {
+  "automation_context_verified": true,
+  "durable_state_verified": true,
+  "shared_claims_verified": true,
+  "local_helpers_verified": true,
+  "jira_cli_verified": true,
+  "thread_delivery_verified": true,
+  "old_automation_ownership_resolved": true
+ },
+ "target": {
+  "installation_id": null,
+  "namespace_id": null,
+  "oce_agent_id": null,
+  "revision": null,
+  "internal_agent_id": "main",
+  "bot_jira_identity": "osac-automation@redhat.com",
+  "bot_github_identity": "osac-dev-bot"
+ },
+ "paths": {
+  "workspace_root": null,
+  "source_mirror": null,
+  "worktree_root": null,
+  "state_database": null,
+  "jira_executable": null,
+  "git_executable": null,
+  "github_executable": null
+ },
+ "jira": {
+  "project": "OSAC",
+  "issue_type": "Bug",
+  "intake_statuses": [
+   "New"
+  ],
+  "excluded_components": [
+   "Enclave",
+   "agentic-sdlc"
+  ],
+  "require_assignee_for_autofix": true,
+  "require_bot_contributor_for_autofix": true,
+  "stop_label": "no-autofix",
+  "triage_labels": {
+   "AUTO_FIX": "jira-autofix",
+   "NEEDS_INFO": "jira-triage-missing-info",
+   "NOT_FIXABLE": "jira-triage-not-fixable"
+  },
+  "lifecycle_labels": {
+   "blocked": "jira-autofix-blocked",
+   "pr_open": "jira-autofix-review",
+   "merged": "jira-autofix-merged",
+   "closed": "jira-autofix-rejected",
+   "ci_failing": "jira-autofix-ci-failing",
+   "max_retries": "jira-autofix-max-retries"
+  },
+  "preserve_generic_candidate": true,
+  "block_proto_changes": false,
+  "status_transitions_enabled": true,
+  "status_transition_map": {
+   "fixing": {
+    "from": [
+     "New"
+    ],
+    "to": "ASSIGNED"
+   },
+   "draft_open": {
+    "from": [
+     "New",
+     "ASSIGNED"
+    ],
+    "to": "POST"
+   },
+   "merged": {
+    "from": [
+     "POST"
+    ],
+    "to": "ON_QA"
+   }
+  },
+  "pr_reference_mode": "milestone_comment",
+  "autofix_labels": [
+   "jira-autofix",
+   "jira-autofix-candidate",
+   "jira-autofix-candidate-poc"
+  ],
+  "read_only": false
+ },
+ "github": {
+  "upstream": "osac-project/osac",
+  "base_branch": "main",
+  "publish_repository": "osac-dev-bot/osac",
+  "branch_prefix": "autofix/",
+  "draft_only": false,
+  "history_rewrite_allowed": false,
+  "merge_allowed": false,
+  "ready_for_review_allowed": true,
+  "followup_registry_only": true,
+  "review_bot_allowlist": [],
+  "merge_queue_only_checks": []
+ },
+ "authorization": {
+  "trusted_principals": [],
+  "standing_autofix_enabled": true,
+  "followup_writes_require_scope": false,
+  "trusted_automation_job_ids": [
+   "19c4a0bb-402b-458a-9d93-4713f9bf2bb5",
+   "e63f94a2-eec8-40d9-9aa1-a1bab1e5caae",
+   "5110bcbd-8448-4d78-9041-11bc4907b9c1"
+  ],
+  "webhook": {
+   "enabled": true,
+   "source": "jira",
+   "receiver_id": "oce-webhook-receiver",
+   "verified": true,
+   "events": {
+    "issue.created": "triage",
+    "issue.updated": "triage",
+    "issue.autofix-ready": "autofix"
+   }
+  }
+ },
+ "limits": {
+  "issues_per_run": 1,
+  "max_repair_iterations_per_pr": 3,
+  "max_iterations_per_continuation": 2,
+  "max_continuations_per_pr": 2,
+  "max_fix_attempts_per_problem": 2,
+  "max_transient_read_retries": 1,
+  "max_followup_writes_per_run": 1,
+  "max_write_runs_per_issue_per_day": 8,
+  "max_external_writes_per_run": 12,
+  "run_budget_seconds": 1800
+ },
+ "effect_retry": {
+  "classes": {
+   "auth": {
+    "max_retries": 2,
+    "backoff_minutes": 60
+   },
+   "rate_limited": {
+    "max_retries": 4,
+    "backoff_minutes": 5
+   },
+   "server_error": {
+    "max_retries": 3,
+    "backoff_minutes": 5
+   },
+   "timeout": {
+    "max_retries": 2,
+    "backoff_minutes": 10
+   },
+   "client_error": {
+    "max_retries": 0,
+    "backoff_minutes": 0
+   },
+   "unclassified": {
+    "max_retries": 1,
+    "backoff_minutes": 60
+   }
+  },
+  "backoff_multiplier": 2,
+  "max_backoff_minutes": 240,
+  "max_retry_after_minutes": 1440
+ },
+ "slack": {
+  "delivery_owner": "agent",
+  "channel_id": null,
+  "thread_per_issue": true,
+  "no_change_notification": false,
+  "automation_announce_enabled": false
+ },
+ "scheduling": {
+  "enabled": true,
+  "reconcile_interval_minutes": 20,
+  "webhooks_enabled": true
+ },
+ "execution": {
+  "orchestration": "oce-openclaw-automations",
+  "state_owner": "agent",
+  "local_helpers": "on-demand",
+  "claim_recovery": "operator-verified-no-age-based-takeover",
+  "state_skill": "oce-osac-lean-state",
+  "state_relative_path": ".oce-lean-poc/state.sqlite3"
+ }
+}
