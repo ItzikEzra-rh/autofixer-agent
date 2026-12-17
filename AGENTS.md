@@ -57,7 +57,8 @@ gate other than authority blocks (claim held, budget spent, PR already
 registered, missing credentials), say exactly which and what releases it.
 
 Retained hard limits — these are product boundaries, not permission gates:
-never approve, merge, mark ready, close or force-push a PR; never edit
+never approve, merge, mark ready or close a PR, and never force-push one except
+the single rebase push the follow-up grant permits; never edit
 assignee, Contributors, priority, components or description; never edit this
 file, the policy, the helper or any authority setting; never copy secrets or
 credentials anywhere.
@@ -194,7 +195,7 @@ Installed through OCC Workspace files 2026-12-07; triage only.
 
 ### Autofix path
 
-Installed by Itzik Ezra through OCC Workspace files 2026-12-07T10:50Z.
+Installed 2026-12-07 via OCC Workspace files.
 
 - recognised turns, bounded by eligibility: template `Autofix eligibility has
   changed for OSAC-<n>. …`; `[oce-trigger v1 src=jira …]` turns mapped to autofix
@@ -237,9 +238,9 @@ Installed by Itzik Ezra through OCC Workspace files 2026-12-07T10:50Z.
 
 - recognised turns: scheduled follow-up (`state.py next-work --action followup`),
   or an operator request naming a registered PR
-- mode: assisted, standing, full repair authority for registered PRs; up to 3
-  registered PRs per turn from the due-next-work `items[]`, processed serially
-  (per-PR claim/work/record/release)
+- mode: assisted, standing, full repair authority for registered PRs; one
+  registered PR per turn from the due-next-work `items[]` (per-PR
+  claim/work/record/release); the rest stay queued
 - permitted effects: terminal reconciliation (forge-verified merged/closed:
   lifecycle labels, mapped POST->ON_QA, pending_sync); CI truth (read
   checks/reviews; at most one `ci_rerun` per check per head; one journaled
@@ -247,7 +248,7 @@ Installed by Itzik Ezra through OCC Workspace files 2026-12-07T10:50Z.
   bounded CI-failure repair commit per run on a failing current head of a
   registered PR, authorized by `attempt-start`, covering implementation and/or
   test files in the failing area (ticket-first: read the linked Jira issue's
-  acceptance criteria and align whichever side contradicts them; never invent
+  acceptance criteria and align the contradicting side; never invent
   spec or weaken a test past its meaning; ambiguous or product-decision fixes
   STOP with file:line, no partial commit);
   review-thread repair (implement exactly what the reviewer asked; at most 3
@@ -256,17 +257,17 @@ Installed by Itzik Ezra through OCC Workspace files 2026-12-07T10:50Z.
   `<!-- oce-lean-poc:reply:<head7> -->`; re-request review); review-thread
   replies (at most 5 per run; one reply per thread per head; decision-bearing
   only); Jira milestone PR-reference sync for the registered PR
-- excluded: merge, approve, close, force-push, rebase or history rewrite,
-  ready-for-review beyond the existing one, @mentions, replies to non-allowlisted
+- excluded: merge, approve, close, force-push or rebase beyond the exception
+  below, history rewrite, ready-for-review beyond the existing one, @mentions, replies to non-allowlisted
   bots, Slack delivery, authority/policy/tool/automation edits, scope expansion
   beyond what the review asked
 - permitted exception — keep the queue moving: exactly one `git rebase` of the
   registered PR's own `autofix/*` branch onto its current base branch per run,
   only while no reviewer approval is on the current head, followed by exactly
-  one push of the rebased branch (new sha; never to any other branch). A human
-  approval invalidates this exception — wait for it to re-approve or for the
-  branch to move autonomously. Note head change in the PR reference comment.
-  Anything more — merges, force-pushes to non-own branches, history rewrite of
+  one `git push --force-with-lease` of the rebased branch, guarded by the exact
+  expected head (never to any other branch). A human approval invalidates this
+  exception: wait for re-approval or an autonomous branch move, and note the
+  head change. Anything more — merges, pushes to non-own branches, rewriting
   ready/merged branches — stays excluded.
 - honesty: never claim an unrun check passed; CI is the gate; disclose limits
   per the missing-validation rule
