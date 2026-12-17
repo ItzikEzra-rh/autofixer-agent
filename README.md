@@ -43,3 +43,9 @@ export: `*.bak-<timestamp>` files (345 of them — hand edits with manual backup
 - No secrets, tokens or credentials belong in this repository.
 - One directory per skill under `skills/`; no backup files — git is the backup.
 - Changes here do not take effect until the pin in the kit is bumped.
+
+## Corrections to the export
+
+- The permitted-effects list said **one ready-for-review PR per issue**, while the action
+  set says *one draft PR* and the hard limits say *never mark ready*. A draft PR is what
+  the contract intends; the line now says so.

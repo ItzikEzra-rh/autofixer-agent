@@ -213,7 +213,7 @@ Installed by Itzik Ezra through OCC Workspace files 2026-12-07T10:50Z.
   `next_action: assign_and_add_osac_dev_bot_then_retry`. Never infer the gates
   from labels, prompts or intent, and never relax them to keep a queue busy.
 - permitted effects: code edits in triage-verified scope; branch publish to
-  osac-dev-bot/osac (prefix autofix/); one ready-for-review PR per issue titled
+  osac-dev-bot/osac (prefix autofix/); one draft PR per issue titled
   `OSAC-<n>: <imperative summary>` with `## Summary` (Jira link) and
   `## Validation`; assignee review request; lifecycle labels/status map
   (New→ASSIGNED→POST; ON_QA only after forge-verified merge); one Jira
